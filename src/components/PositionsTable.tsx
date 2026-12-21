@@ -27,7 +27,7 @@ function PendingText({ masked = false }: { masked?: boolean }) {
   );
 }
 
-function Row({ item, masked }: { item: OrderItem; masked: boolean }) {
+function Row({ item, masked, partialPreview }: { item: OrderItem; masked: boolean; partialPreview: boolean }) {
   const pending = masked || item.status === "pending";
   return (
     <tr className={pending && !masked ? "row-pending" : undefined}>
@@ -36,11 +36,13 @@ function Row({ item, masked }: { item: OrderItem; masked: boolean }) {
         <div className="cell-name">{item.clientName}</div>
         {pending ? (
           <div className="row-pending-cell" style={{ marginTop: 6 }}>
-            <span className="pending-tag">{masked ? "Ожидает подбора" : "Подбираем товар"}</span>
+            <span className="pending-tag">{masked ? "Ожидает подбора" : partialPreview ? "Отдельным предложением" : "Подбираем товар"}</span>
             <span className="pending-text">
               {masked
                 ? "Подбор ещё не начался, товар поставщика и цена появятся после подбора"
-                : "Ищем вариант у поставщиков, цену и срок уточним после подбора"}
+                : partialPreview
+                  ? "Цена и срок появятся после подбора, в этот счёт позиция не входит"
+                  : "Ищем вариант у поставщиков, цену и срок уточним после подбора"}
             </span>
           </div>
         ) : (
@@ -67,7 +69,7 @@ function Row({ item, masked }: { item: OrderItem; masked: boolean }) {
   );
 }
 
-function Card({ item, masked }: { item: OrderItem; masked: boolean }) {
+function Card({ item, masked, partialPreview }: { item: OrderItem; masked: boolean; partialPreview: boolean }) {
   const pending = masked || item.status === "pending";
   return (
     <div
@@ -77,7 +79,7 @@ function Card({ item, masked }: { item: OrderItem; masked: boolean }) {
         <span className="col-num">Позиция {item.id}</span>
         {pending && (
           <span className="pending-tag">
-            {masked ? "Ожидает подбора" : "Подбираем товар"}
+            {masked ? "Ожидает подбора" : partialPreview ? "Отдельным предложением" : "Подбираем товар"}
           </span>
         )}
       </div>
@@ -96,7 +98,9 @@ function Card({ item, masked }: { item: OrderItem; masked: boolean }) {
           <span className="pending-text">
             {masked
               ? "Подбор ещё не начался, товар поставщика и цена появятся после подбора"
-              : "Ищем вариант у поставщиков, цену и срок уточним после подбора"}
+              : partialPreview
+                ? "Цена и срок появятся после подбора, в этот счёт позиция не входит"
+                : "Ищем вариант у поставщиков, цену и срок уточним после подбора"}
           </span>
         </div>
       )}
@@ -132,10 +136,12 @@ function Card({ item, masked }: { item: OrderItem; masked: boolean }) {
 
 export function PositionsTable({
   order,
-  masked = false
+  masked = false,
+  partialPreview = false
 }: {
   order: Order;
   masked?: boolean;
+  partialPreview?: boolean;
 }) {
   const [filter, setFilter] = useState<Filter>("all");
   const baseCounts = matchers(order);
@@ -187,7 +193,7 @@ export function PositionsTable({
           </thead>
           <tbody>
             {visible.map((item) => (
-              <Row key={item.id} item={item} masked={masked} />
+              <Row key={item.id} item={item} masked={masked} partialPreview={partialPreview} />
             ))}
           </tbody>
         </table>
@@ -195,7 +201,7 @@ export function PositionsTable({
 
       <div className="cards" role="group" aria-label="Позиции заявки в виде карточек">
         {visible.map((item) => (
-          <Card key={item.id} item={item} masked={masked} />
+          <Card key={item.id} item={item} masked={masked} partialPreview={partialPreview} />
         ))}
       </div>
     </div>

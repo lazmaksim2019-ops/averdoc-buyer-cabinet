@@ -1,11 +1,14 @@
 # syntax=docker/dockerfile:1
 
 FROM node:20-alpine AS deps
+# Optional corporate CA bundle path for proxied registries, empty by default.
+ARG NODE_EXTRA_CA_CERTS
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 
 FROM node:20-alpine AS build
+ARG NODE_EXTRA_CA_CERTS
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .

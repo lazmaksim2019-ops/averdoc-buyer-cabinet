@@ -91,8 +91,9 @@ export function HomeClient({
               ) : (
                 pending.length > 0 && (
                   <div className="lede" style={{ marginTop: 12, fontSize: 13.5 }}>
-                    Ожидает подбора: {formatInt(pending.length)} позиция, №
-                    {pending.map((item) => item.id).join(", ")}.
+                    {spec.state === "preparing" || spec.state === "shipped"
+                      ? `Позиция №${pending.map((item) => item.id).join(", ")} идёт отдельным предложением после подбора.`
+                      : `Ожидает подбора: ${formatInt(pending.length)} позиция, №${pending.map((item) => item.id).join(", ")}.`}
                   </div>
                 )
               )}
@@ -121,12 +122,20 @@ export function HomeClient({
 
         <DeliveryChoiceSection order={order} spec={spec} />
 
+        {!masked && <ShipmentTimeline order={order} />}
+
         <PayerSection order={order} />
 
         <section className="section" aria-labelledby="positions-heading">
           <div className="section-card">
             <h2 id="positions-heading">Товарные позиции</h2>
-            <PositionsTable order={order} masked={masked} />
+            <PositionsTable
+              order={order}
+              masked={masked}
+              partialPreview={
+                spec.state === "preparing" || spec.state === "shipped"
+              }
+            />
             <TotalBlock order={order} masked={masked} />
           </div>
         </section>
@@ -259,5 +268,48 @@ function DemoStateBlock({
         Каждое состояние открывается и прямой ссылкой с параметром ?state=.
       </p>
     </div>
+  );
+}
+
+function ShipmentTimeline({ order }: { order: Order }) {
+  const matchedItems = getMatchedItems(order);
+  const pendingItems = getPendingItems(order);
+  const groups = new Map<string, number>();
+  for (const item of matchedItems) {
+    const eta = item.shippingEta ?? "срок уточняется";
+    groups.set(eta, (groups.get(eta) ?? 0) + 1);
+  }
+  const max = Math.max(...Array.from(groups.values()), 1);
+  return (
+    <section className="section section-card" aria-labelledby="shipment-heading">
+      <h2 id="shipment-heading">Сроки отгрузки</h2>
+      <p className="lede" style={{ fontSize: 14 }}>
+        Подобранные позиции отгружаются двумя волнами после оплаты счёта.
+      </p>
+      <div className="shipment-groups">
+        {Array.from(groups.entries()).map(([eta, count]) => (
+          <div className="shipment-row" key={eta}>
+            <span className="shipment-eta">{eta}</span>
+            <span className="shipment-bar" aria-hidden="true">
+              <span style={{ width: `${(count / max) * 100}%` }} />
+            </span>
+            <span className="shipment-count">
+              {formatInt(count)} {count === 1 ? "позиция" : "позиций"}
+            </span>
+          </div>
+        ))}
+        {pendingItems.length > 0 && (
+          <div className="shipment-row shipment-row-pending">
+            <span className="shipment-eta">
+              Позиция №{pendingItems.map((item) => item.id).join(", ")}
+            </span>
+            <span className="shipment-bar" aria-hidden="true">
+              <span style={{ width: "12%" }} />
+            </span>
+            <span className="shipment-count">срок после подбора</span>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }

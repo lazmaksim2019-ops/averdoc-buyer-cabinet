@@ -1,4 +1,6 @@
 :root {
+  --font-onest: "Onest";
+  --font-mono: "IBM Plex Mono";
   --bg: #f2f3fa;
   --surface: #ffffff;
   --ink: #1e2340;
@@ -1060,3 +1062,33 @@ footer {
 .pos-card-head { flex-wrap: wrap; }
 .pos-card-head .col-num { width: auto; white-space: nowrap; }
 .card-supplier .sku { display: block; margin-top: 2px; }
+
+/* Сроки отгрузки, круг полировки 21.12.2026 */
+.shipment-groups { display: grid; gap: 12px; margin-top: 14px; }
+.shipment-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.2fr) 2fr auto;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+}
+.shipment-eta { font-weight: 600; color: var(--ink); }
+.shipment-bar {
+  height: 12px;
+  border-radius: 999px;
+  background: var(--line-soft);
+  overflow: hidden;
+}
+.shipment-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--green), var(--accent));
+}
+.shipment-count { color: var(--ink-soft); white-space: nowrap; }
+.shipment-row-pending .shipment-bar span { background: var(--amber-line); }
+.shipment-row-pending .shipment-eta { color: var(--amber-ink); }
+@media (max-width: 640px) {
+  .shipment-row { grid-template-columns: 1fr auto; }
+  .shipment-bar { grid-column: 1 / -1; order: 3; }
+}

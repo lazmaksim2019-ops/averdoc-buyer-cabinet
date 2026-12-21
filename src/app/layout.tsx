@@ -1,18 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Onest, IBM_Plex_Mono } from "next/font/google";
+// Шрифты локальные, из npm-пакетов Fontsource: сборка, включая Docker,
+// не ходит в Google Fonts и воспроизводится без внешней сети.
+import "@fontsource/onest/400.css";
+import "@fontsource/onest/500.css";
+import "@fontsource/onest/600.css";
+import "@fontsource/onest/700.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "@fontsource/ibm-plex-mono/600.css";
 import "./globals.css";
-
-const onest = Onest({
-  subsets: ["latin", "cyrillic"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-onest"
-});
-
-const plexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-mono"
-});
 
 export const metadata: Metadata = {
   title: "Кабинет покупателя, AverDoc",
@@ -37,10 +33,7 @@ export default function RootLayout({
   children
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="ru"
-      className={`${onest.variable} ${plexMono.variable}`}
-    >
+    <html lang="ru">
       <body>{children}</body>
     </html>
   );

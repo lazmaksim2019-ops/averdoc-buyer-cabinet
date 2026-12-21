@@ -24,18 +24,27 @@ Standalone-сборка для Docker описана ниже, статичес�
 
 ## Запуск через Docker
 
+Dockerfile в корне репозитория, multi-stage на node:20-alpine: зависимости, сборка, затем минимальный runtime только со standalone-сервером, статикой и public. Контейнер работает не от root, внутри healthcheck на /api/health, секреты и env-файлы в образ не попадают, это закрыто .dockerignore.
+
+Сборка и запуск одной командой из корня репозитория, Node.js на машине не нужен, только Docker:
+
 ```bash
 docker build -t averdoc-buyer-cabinet .
 docker run --rm -p 3000:3000 averdoc-buyer-cabinet
 ```
 
-Или через compose:
+Открыть http://localhost:3000, проверка здоровья: http://localhost:3000/api/health.
+
+Или через compose, порт привязан к 127.0.0.1, наружу приложение выводит обратный прокси:
 
 ```bash
-docker compose up --build
+docker compose up --build -d
+docker compose ps
+docker compose logs -f
+docker compose down
 ```
 
-Приложение слушает порт 3000, health check в compose идёт через /api/health.
+Обновление на сервере: git pull, затем docker compose up --build -d, compose пересоберёт образ и перезапустит контейнер. Тот же образ запускается на любом сервере с Docker, от хостинга приложение не зависит: внутри только Node.js standalone-сервер на порту 3000, база данных и внешние сервисы прототипу не нужны.
 
 ## Воспроизводимые шаги публикации
 
@@ -60,6 +69,7 @@ docker compose up --build
 
 - Next.js App Router + React + TypeScript: заявка отдаётся серверным слоем, страница читает данные из общего источника, лёгкий серверный API route /api/order и /api/health без отдельного бэкенд-сервиса.
 - Деньги только целыми копейками, форматирование через Intl.NumberFormat ru-RU, без плавающей точки.
+- Шрифты Onest и IBM Plex Mono локально из npm-пакетов Fontsource: сборка, включая Docker, не ходит в Google Fonts и воспроизводится без внешней сети.
 - CSS свой, без UI-библиотек и без Tailwind: дизайн-концепция рабочего стола снабженца (светлая индиго-изумрудная гамма: лавандово-серый фон, белый лист, глубокий индиго текст и акцент действий, изумрудный подобранных позиций, мягкий золотой только для ожидания подбора) проще и прозрачнее в собственном CSS.
 - Standalone output и multi-stage Dockerfile: один контейнер, без тяжёлой зависимости от хостинга.
 
