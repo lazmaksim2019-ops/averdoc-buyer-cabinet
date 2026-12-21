@@ -175,3 +175,15 @@ describe("частичная отгрузка", () => {
     expect(matrix.matching.proposal_ready).toBe(false);
   });
 });
+
+describe("матрица переходов, регрессия внешнего аудита", () => {
+  it("оплата без выбора покупателя не разрешает частичную отгрузку", () => {
+    const matrix = transitionMatrix(order, { matchedInvoicePaid: true });
+    expect(matrix.matching.preparing).toBe(false);
+  });
+
+  it("выбор покупателя без оплаты не разрешает частичную отгрузку", () => {
+    const matrix = transitionMatrix(order, { partialShipmentChoice: true });
+    expect(matrix.matching.preparing).toBe(false);
+  });
+});

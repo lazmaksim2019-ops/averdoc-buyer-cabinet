@@ -135,7 +135,7 @@ export function transitionMatrix(
       accepted: false,
       matching: true,
       proposal_ready: checks[1].allowed,
-      preparing: checks[3].allowed,
+      preparing: checks[2].allowed,
       shipped: false
     },
     proposal_ready: {

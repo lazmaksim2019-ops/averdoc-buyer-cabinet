@@ -39,10 +39,22 @@ docker compose up --build
 
 ## Воспроизводимые шаги публикации
 
-1. Настроить хостинг с Docker или Node.js 20: отдельный поддомен, HTTPS через TLS-сертификат (например, nginx или Caddy перед контейнером).
-2. Собрать образ из Dockerfile (multi-stage, standalone) и запустить на порту 3000 внутри.
+Вариант с Docker:
+
+1. Настроить хостинг с Docker: отдельный поддомен, HTTPS через TLS-сертификат, nginx или Caddy перед контейнером.
+2. Собрать образ из Dockerfile (multi-stage, standalone) и запустить на порту 3000 внутри, compose привязан к 127.0.0.1.
 3. Проверить по прямой HTTPS-ссылке: главная страница, /api/order, /api/health, скачивание /invoice-demo.pdf.
-4. Индексация закрыта в самом приложении: metadata robots noindex и robots.ts с Disallow /. На хостинге дополнительно проверяется заголовок X-Robots-Tag, если он выставляется.
+4. Индексация закрыта в самом приложении: metadata robots noindex и robots.ts с Disallow /. На хостинге дополнительно выставляется заголовок X-Robots-Tag.
+
+Вариант без Docker, так опубликовано живое демо https://tz-kabinet.lazalex.ru:
+
+1. npm ci и npm run build на Node.js 20.
+2. Скопировать .next/standalone на сервер вместе с .next/static внутрь .next/standalone/.next/static и public внутрь .next/standalone/public, без этого ассеты отдадут 404.
+3. Запуск: PORT=3211 HOSTNAME=127.0.0.1 node server.js под systemd, готовый unit в deploy/tz-kabinet.service с лимитами памяти.
+4. Nginx проксирует поддомен на 127.0.0.1:3211, HTTPS сертификат Let's Encrypt через certbot, готовый конфиг в deploy/tz-kabinet.lazalex.ru.conf, X-Robots-Tag noindex в нём же.
+5. Проверка после публикации: главная без авторизации, /api/health, скачивание счёта кликом, состояния ?state=, соседние сайты сервера.
+
+Локальный production без Docker: npm run build, затем npm run start. Next.js при output standalone печатает предупреждение про next start, сервер при этом работает, альтернатива node .next/standalone/server.js после копирования static и public, как в шаге 2 выше.
 
 ## Почему этот стек
 
@@ -80,7 +92,6 @@ docker compose up --build
 - Данные лежат в JSON (src/data/order.json), без БД и аутентификации.
 - Демо-состояния это статические представления, не реальная смена состояния заявки.
 - Счёт учебный PDF, не для оплаты.
-- Деплой и публикация репозитория выполняются только по явному согласованию.
 
 ## Использование AI-инструментов
 

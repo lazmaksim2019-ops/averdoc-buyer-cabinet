@@ -1,0 +1,25 @@
+[Unit]
+Description=Buyer cabinet prototype (tz-kabinet.lazalex.ru)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/tz-kabinet
+Environment=NODE_ENV=production
+Environment=PORT=3211
+Environment=HOSTNAME=127.0.0.1
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=3
+MemoryHigh=256M
+MemoryMax=384M
+MemorySwapMax=128M
+CPUQuota=60%
+TasksMax=128
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

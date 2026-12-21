@@ -1055,3 +1055,8 @@ footer {
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
 }
+
+/* Внешние аудиты 21.12.2026: мобильная карточка позиции */
+.pos-card-head { flex-wrap: wrap; }
+.pos-card-head .col-num { width: auto; white-space: nowrap; }
+.card-supplier .sku { display: block; margin-top: 2px; }
